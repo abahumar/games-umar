@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Umar's Dino Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --jungle-dark: #1a3a2a;
+    --jungle-green: #2d6e3f;
+    --leaf-green: #5cb85c;
+    --sky-blue: #7ecfe0;
+    --sun-yellow: #ffe156;
+    --lava-orange: #ff7043;
+    --berry-pink: #e84393;
+    --dino-purple: #7c4dff;
+    --earth-brown: #8d6e63;
+    --cloud-white: #f5f5f0;
+    --volcano-red: #e53935;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ========== BACKGROUNDS ========== */
+  .scene {
+    width: 100%; height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scene--menu {
+    background: linear-gradient(180deg, #7ecfe0 0%, #b5e8d5 40%, #6abf69 40%, #3d8b37 100%);
+  }
+
+  .scene--game1 {
+    background: linear-gradient(180deg, #ffe9a0 0%, #ffd54f 30%, #c8e6c9 30%, #66bb6a 100%);
+  }
+
+  .scene--game2 {
+    background: linear-gradient(180deg, #b3e5fc 0%, #81d4fa 35%, #a5d6a7 35%, #4caf50 100%);
+  }
+
+  .scene--game3 {
+    background: linear-gradient(180deg, #f3e5f5 0%, #ce93d8 30%, #c8e6c9 30%, #81c784 100%);
+  }
+
+  .scene--game4 {
+    background: linear-gradient(180deg, #fff3e0 0%, #ffcc80 25%, #a5d6a7 25%, #388e3c 100%);
+  }
+
+  .scene--game5 {
+    background: linear-gradient(180deg, #b3e5fc 0%, #4fc3f7 50%, #81c784 50%, #388e3c 100%);
+  }
+
+  .hidden { display: none !important; }
+
+  /* ========== CLOUDS ========== */
+  .clouds {
+    position: absolute; top: 0; left: 0; width: 100%; height: 40%;
+    pointer-events: none; z-index: 0;
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+    animation: cloudDrift linear infinite;
+  }
+
+  .cloud::before, .cloud::after {
+    content: ''; position: absolute;
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+  }
+
+  .cloud--1 { width: 120px; height: 40px; top: 8%; left: -120px; animation-duration: 25s; }
+  .cloud--1::before { width: 60px; height: 50px; top: -20px; left: 20px; }
+  .cloud--1::after { width: 50px; height: 40px; top: -15px; left: 55px; }
+
+  .cloud--2 { width: 90px; height: 30px; top: 15%; left: -90px; animation-duration: 35s; animation-delay: 8s; }
+  .cloud--2::before { width: 45px; height: 38px; top: -18px; left: 15px; }
+  .cloud--2::after { width: 40px; height: 30px; top: -12px; left: 42px; }
+
+  .cloud--3 { width: 100px; height: 35px; top: 5%; left: -100px; animation-duration: 30s; animation-delay: 15s; }
+  .cloud--3::before { width: 55px; height: 45px; top: -20px; left: 18px; }
+  .cloud--3::after { width: 42px; height: 35px; top: -14px; left: 50px; }
+
+  @keyframes cloudDrift {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 200px)); }
+  }
+
+  /* ========== GROUND DECORATIONS ========== */
+  .ground-deco {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+    pointer-events: none; z-index: 0;
+  }
+
+  .bush {
+    position: absolute; bottom: 0;
+    width: 80px; height: 50px;
+    background: #388e3c;
+    border-radius: 50px 50px 0 0;
+  }
+  .bush::before {
+    content: ''; position: absolute;
+    width: 60px; height: 40px;
+    background: #43a047;
+    border-radius: 50px 50px 0 0;
+    bottom: 0; left: -20px;
+  }
+  .bush::after {
+    content: ''; position: absolute;
+    width: 55px; height: 38px;
+    background: #4caf50;
+    border-radius: 50px 50px 0 0;
+    bottom: 0; right: -18px;
+  }
+  .bush--1 { left: 5%; }
+  .bush--2 { right: 8%; }
+  .bush--3 { left: 45%; bottom: 0; transform: scale(0.7); }
+
+  /* ========== CSS DINOSAURS ========== */
+  .dino-css {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dino-body {
+    width: 70px; height: 55px;
+    border-radius: 35px 40px 20px 25px;
+    position: relative;
+  }
+
+  .dino-head {
+    width: 35px; height: 30px;
+    border-radius: 18px 20px 8px 12px;
+    position: absolute;
+    top: -12px; right: -10px;
+  }
+
+  .dino-eye {
+    width: 10px; height: 11px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 6px; right: 7px;
+  }
+
+  .dino-eye::after {
+    content: '';
+    width: 5px; height: 5px;
+    background: #222;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+  }
+
+  .dino-mouth {
+    width: 12px; height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: rgba(0,0,0,0.3);
+    position: absolute;
+    bottom: 4px; right: 5px;
+  }
+
+  .dino-tail {
+    width: 30px; height: 18px;
+    border-radius: 15px 0 0 10px;
+    position: absolute;
+    left: -22px; top: 15px;
+  }
+
+  .dino-leg {
+    width: 14px; height: 20px;
+    border-radius: 0 0 6px 6px;
+    position: absolute;
+    bottom: -16px;
+  }
+  .dino-leg--left { left: 12px; }
+  .dino-leg--right { right: 12px; }
+
+  .dino-spike {
+    position: absolute;
+    top: -8px;
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+  }
+  .dino-spike--1 { left: 15px; }
+  .dino-spike--2 { left: 28px; top: -10px; }
+  .dino-spike--3 { left: 41px; top: -8px; }
+
+  /* ========== MENU SCREEN ========== */
+  .menu-title {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(2.2rem, 8vw, 4rem);
+    color: var(--sun-yellow);
+    text-shadow:
+      3px 3px 0 var(--lava-orange),
+      6px 6px 0 rgba(0,0,0,0.15);
+    text-align: center;
+    z-index: 1;
+    animation: titleBounce 2s ease-in-out infinite;
+    line-height: 1.1;
+  }
+
+  .menu-title span {
+    display: block;
+    font-size: 0.5em;
+    color: var(--cloud-white);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+  }
+
+  @keyframes titleBounce {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(1deg); }
+  }
+
+  .menu-dinos {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+    z-index: 1;
+    animation: dinoWalk 1.5s ease-in-out infinite;
+  }
+
+  @keyframes dinoWalk {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-5px); }
+    75% { transform: translateY(3px); }
+  }
+
+  .game-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 1;
+    width: 85%;
+    max-width: 340px;
+  }
+
+  .game-btn {
+    border: none;
+    border-radius: 22px;
+    padding: 12px 24px;
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    box-shadow:
+      0 6px 0 rgba(0,0,0,0.2),
+      0 8px 20px rgba(0,0,0,0.15);
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: rgba(255,255,255,0.15);
+    border-radius: 22px 22px 0 0;
+    pointer-events: none;
+  }
+
+  .game-btn:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 rgba(0,0,0,0.2),
+      0 3px 10px rgba(0,0,0,0.15);
+  }
+
+  .game-btn--1 { background: var(--lava-orange); }
+  .game-btn--2 { background: var(--dino-purple); }
+  .game-btn--3 { background: var(--berry-pink); }
+  .game-btn--4 { background: var(--jungle-green); }
+  .game-btn--5 { background: var(--sky-blue); }
+
+  .game-btn-icon {
+    font-size: 1.8em;
+    line-height: 1;
+  }
+
+  /* ========== BACK BUTTON ========== */
+  .back-btn {
+    position: absolute;
+    top: 12px; left: 12px;
+    z-index: 10;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    transition: transform 0.15s;
+  }
+
+  .back-btn:active { transform: scale(0.9); }
+
+  .back-btn svg {
+    width: 28px; height: 28px;
+    fill: var(--jungle-dark);
+  }
+
+  /* ========== SCORE / STATUS ========== */
+  .game-status {
+    position: absolute;
+    top: 12px; right: 12px;
+    z-index: 10;
+    background: rgba(255,255,255,0.9);
+    border-radius: 18px;
+    padding: 8px 18px;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.3rem;
+    color: var(--jungle-dark);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ========== GAME 1: DINO COLOR MATCH ========== */
+  .color-match-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+    z-index: 1;
+  }
+
+  .color-match-prompt {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.3rem, 5vw, 2rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  .color-match-dino {
+    animation: dinoIdle 1s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  @keyframes dinoIdle {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.95) translateY(3px); }
+  }
+
+  .color-options {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .color-option {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 5px solid rgba(255,255,255,0.8);
+    cursor: pointer;
+    box-shadow:
+      0 5px 0 rgba(0,0,0,0.15),
+      0 6px 15px rgba(0,0,0,0.1);
+    transition: transform 0.15s;
+  }
+
+  .color-option:active { transform: translateY(3px) scale(0.95); }
+
+  @keyframes correctPop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.3); }
+    60% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .color-option--correct { animation: correctPop 0.5s ease; }
+  .color-option--wrong { animation: wrongShake 0.4s ease; }
+
+  /* ========== GAME 2: FIND THE DINO ========== */
+  .find-dino-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    z-index: 1;
+  }
+
+  .find-prompt {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .find-color-swatch {
+    display: inline-block;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 3px solid white;
+    vertical-align: middle;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .dino-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 85%;
+    max-width: 320px;
+  }
+
+  .dino-cell {
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s;
+    border: 3px solid rgba(255,255,255,0.4);
+  }
+
+  .dino-cell:active { transform: scale(0.92); }
+
+  .dino-cell--happy {
+    animation: happyDance 0.6s ease;
+  }
+
+  @keyframes happyDance {
+    0% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(-10deg) scale(1.1); }
+    50% { transform: rotate(10deg) scale(1.15); }
+    75% { transform: rotate(-5deg) scale(1.1); }
+    100% { transform: rotate(0) scale(1); }
+  }
+
+  .dino-cell--wrong-tap {
+    animation: wrongShake 0.4s ease;
+  }
+
+  /* ========== GAME 3: DINO PAIRS ========== */
+  .pairs-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    z-index: 1;
+  }
+
+  .pairs-title {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .pairs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 85%;
+    max-width: 300px;
+  }
+
+  .pair-card {
+    aspect-ratio: 0.85;
+    border-radius: 14px;
+    cursor: pointer;
+    position: relative;
+    perspective: 600px;
+  }
+
+  .pair-card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease;
+    border-radius: 14px;
+  }
+
+  .pair-card.flipped .pair-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .pair-card-front, .pair-card-back {
+    width: 100%; height: 100%;
+    position: absolute;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pair-card-front {
+    background: linear-gradient(135deg, var(--sun-yellow), var(--lava-orange));
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    font-size: 2.2rem;
+  }
+
+  .pair-card-front::after {
+    content: '?';
+    font-family: 'Lilita One', cursive;
+    font-size: 2rem;
+    color: rgba(255,255,255,0.8);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+  }
+
+  .pair-card-back {
+    background: rgba(255,255,255,0.9);
+    transform: rotateY(180deg);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+  }
+
+  .pair-card.matched .pair-card-back {
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 0 15px rgba(255,225,86,0.5);
+  }
+
+  .pair-card.matched {
+    animation: matchPop 0.5s ease;
+  }
+
+  @keyframes matchPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+
+  /* ========== CONFETTI ========== */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 12px; height: 12px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+
+  /* ========== CELEBRATION OVERLAY ========== */
+  .celebration {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .celebration-card {
+    background: white;
+    border-radius: 30px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    animation: celebrationPop 0.5s ease;
+  }
+
+  @keyframes celebrationPop {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .celebration-stars {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    animation: starSpin 1s ease;
+  }
+
+  @keyframes starSpin {
+    0% { transform: rotate(-20deg) scale(0.5); }
+    50% { transform: rotate(10deg) scale(1.2); }
+    100% { transform: rotate(0) scale(1); }
+  }
+
+  .celebration-text {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.6rem, 6vw, 2.5rem);
+    color: var(--lava-orange);
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    margin-bottom: 16px;
+  }
+
+  .celebration-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 14px 36px;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    color: white;
+    background: var(--leaf-green);
+    cursor: pointer;
+    box-shadow: 0 4px 0 #388e3c;
+    transition: transform 0.1s;
+  }
+
+  .celebration-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #388e3c;
+  }
+
+  /* ========== MINI DINO FOR CARDS ========== */
+  .mini-dino {
+    width: 42px; height: 34px;
+    border-radius: 20px 24px 12px 14px;
+    position: relative;
+    display: inline-block;
+  }
+
+  .mini-dino-head {
+    width: 20px; height: 17px;
+    border-radius: 10px 12px 5px 7px;
+    position: absolute;
+    top: -6px; right: -5px;
+  }
+
+  .mini-dino-eye {
+    width: 6px; height: 7px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; right: 4px;
+  }
+
+  .mini-dino-eye::after {
+    content: '';
+    width: 3px; height: 3px;
+    background: #222;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px; left: 2px;
+  }
+
+  /* ========== VOLCANO (MENU DECORATION) ========== */
+  .volcano {
+    position: absolute;
+    bottom: 0; right: 15%;
+    z-index: 0;
+  }
+
+  .volcano-body {
+    width: 0; height: 0;
+    border-left: 55px solid transparent;
+    border-right: 55px solid transparent;
+    border-bottom: 90px solid #795548;
+    position: relative;
+  }
+
+  .volcano-body::before {
+    content: '';
+    position: absolute;
+    top: -10px; left: -15px;
+    width: 30px; height: 20px;
+    background: var(--lava-orange);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--lava-orange);
+    animation: lavaGlow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes lavaGlow {
+    from { opacity: 0.6; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* ========== GAME 4: DINO MAZE ========== */
+  .maze-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+  }
+
+  .maze-title {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    text-align: center;
+  }
+
+  .maze-grid {
+    display: grid;
+    gap: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+
+  .maze-cell {
+    width: clamp(38px, 8vw, 52px);
+    height: clamp(38px, 8vw, 52px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .maze-cell--wall {
+    background: #5d4037;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .maze-cell--wall::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 3px;
+    background: #6d4c41;
+    opacity: 0.5;
+  }
+
+  .maze-cell--path {
+    background: #e8f5e9;
+  }
+
+  .maze-cell--start {
+    background: #c8e6c9;
+  }
+
+  .maze-cell--end {
+    background: #fff9c4;
+    animation: goalPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes goalPulse {
+    0%, 100% { background: #fff9c4; }
+    50% { background: #fff176; }
+  }
+
+  .maze-cell--end::after {
+    content: '🥚';
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    z-index: 1;
+  }
+
+  .maze-player {
+    position: absolute;
+    z-index: 5;
+    transition: left 0.15s ease, top 0.15s ease;
+    pointer-events: none;
+  }
+
+  .maze-player .mini-dino {
+    animation: mazeWalk 0.4s ease-in-out infinite;
+  }
+
+  @keyframes mazeWalk {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .maze-controls {
+    display: grid;
+    grid-template-areas:
+      ". up ."
+      "left down right";
+    gap: 6px;
+    z-index: 1;
+  }
+
+  .maze-btn {
+    width: 60px; height: 60px;
+    border: none;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    transition: transform 0.1s;
+  }
+
+  .maze-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.12);
+  }
+
+  .maze-btn--up { grid-area: up; }
+  .maze-btn--down { grid-area: down; }
+  .maze-btn--left { grid-area: left; }
+  .maze-btn--right { grid-area: right; }
+
+  .maze-level-info {
+    font-family: 'Lilita One', cursive;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.15);
+  }
+
+  /* ========== GAME 5: DINO JUMP ========== */
+  .jump-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 1;
+    width: 90%;
+    max-width: 500px;
+  }
+
+  .jump-title {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    color: white;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+  }
+
+  .jump-canvas-wrap {
+    width: 100%;
+    aspect-ratio: 2.2 / 1;
+    background: linear-gradient(180deg, #e3f2fd 0%, #bbdefb 60%, #a5d6a7 60%, #81c784 100%);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    cursor: pointer;
+  }
+
+  .jump-ground {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 40%;
+    background: #66bb6a;
+    border-top: 4px solid #43a047;
+  }
+
+  .jump-ground-line {
+    position: absolute;
+    top: 4px; left: 0;
+    width: 200%;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, transparent, transparent 20px, #4caf50 20px, #4caf50 22px);
+    animation: groundScroll linear infinite;
+  }
+
+  .jump-dino-sprite {
+    position: absolute;
+    bottom: 40%;
+    left: 15%;
+    z-index: 3;
+    transition: none;
+  }
+
+  .jump-obstacle {
+    position: absolute;
+    bottom: 40%;
+    z-index: 2;
+  }
+
+  .jump-rock {
+    width: 30px;
+    height: 35px;
+    background: #8d6e63;
+    border-radius: 6px 6px 2px 2px;
+    position: relative;
+  }
+
+  .jump-rock::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px;
+    width: 10px; height: 8px;
+    background: #a1887f;
+    border-radius: 3px;
+  }
+
+  .jump-rock::after {
+    content: '';
+    position: absolute;
+    bottom: 6px; right: 5px;
+    width: 8px; height: 6px;
+    background: #a1887f;
+    border-radius: 2px;
+  }
+
+  .jump-cactus {
+    width: 20px;
+    height: 40px;
+    background: #66bb6a;
+    border-radius: 8px 8px 2px 2px;
+    position: relative;
+    border: 2px solid #43a047;
+  }
+
+  .jump-cactus::before {
+    content: '';
+    position: absolute;
+    top: 10px; left: -12px;
+    width: 12px; height: 16px;
+    background: #66bb6a;
+    border: 2px solid #43a047;
+    border-radius: 8px 0 0 8px;
+    border-right: none;
+  }
+
+  .jump-cactus::after {
+    content: '';
+    position: absolute;
+    top: 6px; right: -10px;
+    width: 10px; height: 12px;
+    background: #66bb6a;
+    border: 2px solid #43a047;
+    border-radius: 0 8px 8px 0;
+    border-left: none;
+  }
+
+  .jump-log {
+    width: 40px;
+    height: 22px;
+    background: #8d6e63;
+    border-radius: 4px;
+    position: relative;
+    border: 2px solid #6d4c41;
+  }
+
+  .jump-log::before {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 6px; height: 6px;
+    background: #6d4c41;
+    border-radius: 50%;
+  }
+
+  .jump-score-display {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.1rem;
+    color: rgba(0,0,0,0.4);
+    z-index: 5;
+  }
+
+  .jump-tap-hint {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(1rem, 3.5vw, 1.3rem);
+    color: rgba(255,255,255,0.85);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.15);
+    animation: hintPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  .jump-tap-btn {
+    width: 90%;
+    max-width: 300px;
+    padding: 16px;
+    border: none;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.12), 0 5px 15px rgba(0,0,0,0.1);
+    cursor: pointer;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.3rem;
+    color: var(--jungle-dark);
+    transition: transform 0.1s;
+    z-index: 1;
+  }
+
+  .jump-tap-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.12);
+  }
+
+  @keyframes groundScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .jump-dino-sprite .mini-dino {
+    animation: jumpWobble 0.3s ease-in-out infinite;
+  }
+
+  @keyframes jumpWobble {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-2px) rotate(-2deg); }
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-height: 600px) {
+    .game-btn { padding: 12px 18px; }
+    .menu-title { font-size: clamp(1.8rem, 7vw, 3rem); }
+    .color-option { width: 65px; height: 65px; }
+  }
+
+  @media (min-width: 600px) {
+    .dino-grid { max-width: 380px; }
+    .pairs-grid { max-width: 360px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== MENU ==================== -->
+<div id="menu" class="scene scene--menu">
+  <div class="clouds">
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--2"></div>
+    <div class="cloud cloud--3"></div>
+  </div>
+  <div class="ground-deco">
+    <div class="bush bush--1"></div>
+    <div class="bush bush--2"></div>
+    <div class="bush bush--3"></div>
+    <div class="volcano">
+      <div class="volcano-body"></div>
+    </div>
+  </div>
+
+  <div class="menu-title">
+    Umar's<br>Dino Games
+    <span>tap to play!</span>
+  </div>
+
+  <div class="menu-dinos" id="menuDinos"></div>
+
+  <div class="game-buttons">
+    <button class="game-btn game-btn--1" onclick="startGame(1)">
+      <span class="game-btn-icon">🎨</span> Color Match
+    </button>
+    <button class="game-btn game-btn--2" onclick="startGame(2)">
+      <span class="game-btn-icon">🔍</span> Find the Dino
+    </button>
+    <button class="game-btn game-btn--3" onclick="startGame(3)">
+      <span class="game-btn-icon">🃏</span> Dino Pairs
+    </button>
+    <button class="game-btn game-btn--4" onclick="startGame(4)">
+      <span class="game-btn-icon">🏃</span> Dino Maze
+    </button>
+    <button class="game-btn game-btn--5" onclick="startGame(5)">
+      <span class="game-btn-icon">🦘</span> Dino Jump
+    </button>
+  </div>
+</div>
+
+<!-- ==================== GAME 1: COLOR MATCH ==================== -->
+<div id="game1" class="scene scene--game1 hidden">
+  <div class="clouds">
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--2"></div>
+  </div>
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <div class="game-status">⭐ <span id="score1">0</span> / 5</div>
+
+  <div class="color-match-area">
+    <div class="color-match-prompt" id="prompt1">Tap the matching color!</div>
+    <div class="color-match-dino" id="targetDino1"></div>
+    <div class="color-options" id="colorOptions"></div>
+  </div>
+</div>
+
+<!-- ==================== GAME 2: FIND THE DINO ==================== -->
+<div id="game2" class="scene scene--game2 hidden">
+  <div class="clouds">
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--3"></div>
+  </div>
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <div class="game-status">⭐ <span id="score2">0</span> / 5</div>
+
+  <div class="find-dino-area">
+    <div class="find-prompt" id="prompt2"></div>
+    <div class="dino-grid" id="dinoGrid"></div>
+  </div>
+</div>
+
+<!-- ==================== GAME 3: DINO PAIRS ==================== -->
+<div id="game3" class="scene scene--game3 hidden">
+  <div class="clouds">
+    <div class="cloud cloud--2"></div>
+    <div class="cloud cloud--3"></div>
+  </div>
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <div class="game-status">⭐ <span id="score3">0</span> / 3</div>
+
+  <div class="pairs-area">
+    <div class="pairs-title">Match the dino pairs!</div>
+    <div class="pairs-grid" id="pairsGrid"></div>
+  </div>
+</div>
+
+<!-- ==================== GAME 4: DINO MAZE ==================== -->
+<div id="game4" class="scene scene--game4 hidden">
+  <div class="clouds">
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--2"></div>
+  </div>
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <div class="game-status">🥚 <span id="score4">0</span> / 3</div>
+
+  <div class="maze-area">
+    <div class="maze-title">Help the dino find the egg!</div>
+    <div class="maze-level-info" id="mazeLevel">Level 1</div>
+    <div style="position:relative;">
+      <div class="maze-grid" id="mazeGrid"></div>
+      <div class="maze-player" id="mazePlayer"></div>
+    </div>
+    <div class="maze-controls">
+      <button class="maze-btn maze-btn--up" onclick="moveDino(0,-1)">⬆️</button>
+      <button class="maze-btn maze-btn--left" onclick="moveDino(-1,0)">⬅️</button>
+      <button class="maze-btn maze-btn--down" onclick="moveDino(0,1)">⬇️</button>
+      <button class="maze-btn maze-btn--right" onclick="moveDino(1,0)">➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GAME 5: DINO JUMP ==================== -->
+<div id="game5" class="scene scene--game5 hidden">
+  <div class="clouds">
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--3"></div>
+  </div>
+  <button class="back-btn" onclick="goHome()">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <div class="game-status">⭐ <span id="score5">0</span></div>
+
+  <div class="jump-area">
+    <div class="jump-title" id="jumpTitle">Tap or press Space to jump!</div>
+    <div class="jump-canvas-wrap" id="jumpCanvas">
+      <div class="jump-ground">
+        <div class="jump-ground-line" id="jumpGroundLine"></div>
+      </div>
+      <div class="jump-dino-sprite" id="jumpDino"></div>
+      <div class="jump-score-display" id="jumpScoreDisplay">0</div>
+    </div>
+    <div class="jump-tap-hint" id="jumpHint">Tap anywhere or press Space!</div>
+    <button class="jump-tap-btn" id="jumpTapBtn">🦕 JUMP! 🦕</button>
+  </div>
+</div>
+
+<!-- ==================== CONFETTI CONTAINER ==================== -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ============================================================
+// DINO COLORS & NAMES
+// ============================================================
+const DINO_COLORS = [
+  { name: 'Red',    body: '#e53935', accent: '#c62828' },
+  { name: 'Blue',   body: '#1e88e5', accent: '#1565c0' },
+  { name: 'Green',  body: '#43a047', accent: '#2e7d32' },
+  { name: 'Yellow', body: '#fdd835', accent: '#f9a825' },
+  { name: 'Purple', body: '#7c4dff', accent: '#651fff' },
+  { name: 'Orange', body: '#ff7043', accent: '#e64a19' },
+  { name: 'Pink',   body: '#e84393', accent: '#c2185b' },
+];
+
+// ============================================================
+// UTILITY: CREATE DINO HTML
+// ============================================================
+function createDinoHTML(color, size = 'normal') {
+  if (size === 'mini') {
+    return `
+      <div class="mini-dino" style="background:${color.body}">
+        <div class="mini-dino-head" style="background:${color.accent}">
+          <div class="mini-dino-eye"></div>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="dino-css">
+      <div class="dino-body" style="background:${color.body}">
+        <div class="dino-head" style="background:${color.accent}">
+          <div class="dino-eye"></div>
+          <div class="dino-mouth"></div>
+        </div>
+        <div class="dino-tail" style="background:${color.accent}"></div>
+        <div class="dino-leg dino-leg--left" style="background:${color.accent}"></div>
+        <div class="dino-leg dino-leg--right" style="background:${color.accent}"></div>
+        <div class="dino-spike dino-spike--1" style="border-bottom-color:${color.accent}"></div>
+        <div class="dino-spike dino-spike--2" style="border-bottom-color:${color.accent}"></div>
+        <div class="dino-spike dino-spike--3" style="border-bottom-color:${color.accent}"></div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// UTILITY: SHUFFLE ARRAY
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+// UTILITY: CONFETTI
+// ============================================================
+function spawnConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#e53935','#1e88e5','#43a047','#fdd835','#7c4dff','#ff7043','#e84393'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (8 + Math.random() * 10) + 'px';
+    piece.style.height = (8 + Math.random() * 10) + 'px';
+    piece.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+    piece.style.animationDelay = (Math.random() * 0.6) + 's';
+    container.appendChild(piece);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 3500);
+}
+
+// ============================================================
+// UTILITY: CELEBRATION
+// ============================================================
+function showCelebration(onDone) {
+  spawnConfetti();
+  const overlay = document.createElement('div');
+  overlay.className = 'celebration';
+  overlay.innerHTML = `
+    <div class="celebration-card">
+      <div class="celebration-stars">⭐🦕⭐</div>
+      <div class="celebration-text">Great Job, Umar!</div>
+      <button class="celebration-btn" id="celebBtn">Play Again!</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.getElementById('celebBtn').addEventListener('click', () => {
+    overlay.remove();
+    if (onDone) onDone();
+  });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScene(id) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function goHome() { g4Active = false; stopJumpGame(); showScene('menu'); }
+
+function startGame(n) {
+  showScene('game' + n);
+  if (n === 1) initColorMatch();
+  if (n === 2) initFindDino();
+  if (n === 3) initPairs();
+  if (n === 4) initMaze();
+  if (n === 5) initJumpGame();
+}
+
+// ============================================================
+// MENU DINOS
+// ============================================================
+(function initMenu() {
+  const container = document.getElementById('menuDinos');
+  const picks = shuffle(DINO_COLORS).slice(0, 3);
+  container.innerHTML = picks.map(c => createDinoHTML(c)).join('');
+})();
+
+// ============================================================
+// GAME 1: DINO COLOR MATCH
+// ============================================================
+let g1Score = 0;
+let g1Locked = false;
+
+function initColorMatch() {
+  g1Score = 0;
+  document.getElementById('score1').textContent = '0';
+  nextColorRound();
+}
+
+function nextColorRound() {
+  if (g1Score >= 5) {
+    showCelebration(() => startGame(1));
+    return;
+  }
+  g1Locked = false;
+  const allColors = shuffle(DINO_COLORS);
+  const target = allColors[0];
+  const options = shuffle(allColors.slice(0, 4));
+
+  document.getElementById('prompt1').textContent = `Tap the ${target.name} circle!`;
+  document.getElementById('targetDino1').innerHTML = createDinoHTML(target);
+
+  const optContainer = document.getElementById('colorOptions');
+  optContainer.innerHTML = '';
+  options.forEach(c => {
+    const btn = document.createElement('div');
+    btn.className = 'color-option';
+    btn.style.background = c.body;
+    btn.addEventListener('click', () => handleColorTap(btn, c, target));
+    optContainer.appendChild(btn);
+  });
+}
+
+function handleColorTap(btn, picked, target) {
+  if (g1Locked) return;
+  if (picked.name === target.name) {
+    g1Locked = true;
+    btn.classList.add('color-option--correct');
+    g1Score++;
+    document.getElementById('score1').textContent = g1Score;
+    setTimeout(nextColorRound, 700);
+  } else {
+    btn.classList.add('color-option--wrong');
+    setTimeout(() => btn.classList.remove('color-option--wrong'), 400);
+  }
+}
+
+// ============================================================
+// GAME 2: FIND THE DINO
+// ============================================================
+let g2Score = 0;
+let g2Locked = false;
+
+function initFindDino() {
+  g2Score = 0;
+  document.getElementById('score2').textContent = '0';
+  nextFindRound();
+}
+
+function nextFindRound() {
+  if (g2Score >= 5) {
+    showCelebration(() => startGame(2));
+    return;
+  }
+  g2Locked = false;
+  const picks = shuffle(DINO_COLORS).slice(0, 6);
+  const targetIdx = Math.floor(Math.random() * picks.length);
+  const target = picks[targetIdx];
+
+  const prompt = document.getElementById('prompt2');
+  prompt.innerHTML = `Tap the <span class="find-color-swatch" style="background:${target.body}"></span> ${target.name} dino!`;
+
+  const grid = document.getElementById('dinoGrid');
+  grid.innerHTML = '';
+  picks.forEach((c, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'dino-cell';
+    cell.innerHTML = createDinoHTML(c);
+    cell.addEventListener('click', () => handleFindTap(cell, c, target));
+    grid.appendChild(cell);
+  });
+}
+
+function handleFindTap(cell, picked, target) {
+  if (g2Locked) return;
+  if (picked.name === target.name) {
+    g2Locked = true;
+    cell.classList.add('dino-cell--happy');
+    g2Score++;
+    document.getElementById('score2').textContent = g2Score;
+    setTimeout(nextFindRound, 800);
+  } else {
+    cell.classList.add('dino-cell--wrong-tap');
+    setTimeout(() => cell.classList.remove('dino-cell--wrong-tap'), 400);
+  }
+}
+
+// ============================================================
+// GAME 3: DINO PAIRS
+// ============================================================
+let g3Score = 0;
+let g3First = null;
+let g3Locked = false;
+
+function initPairs() {
+  g3Score = 0;
+  g3First = null;
+  g3Locked = false;
+  document.getElementById('score3').textContent = '0';
+
+  const picks = shuffle(DINO_COLORS).slice(0, 3);
+  const cards = shuffle([...picks, ...picks]);
+
+  const grid = document.getElementById('pairsGrid');
+  grid.innerHTML = '';
+  cards.forEach((c, i) => {
+    const card = document.createElement('div');
+    card.className = 'pair-card';
+    card.dataset.color = c.name;
+    card.dataset.index = i;
+    card.innerHTML = `
+      <div class="pair-card-inner">
+        <div class="pair-card-front"></div>
+        <div class="pair-card-back">${createDinoHTML(c, 'mini')}</div>
+      </div>`;
+    card.addEventListener('click', () => handlePairTap(card));
+    grid.appendChild(card);
+  });
+}
+
+function handlePairTap(card) {
+  if (g3Locked) return;
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+  card.classList.add('flipped');
+
+  if (!g3First) {
+    g3First = card;
+    return;
+  }
+
+  g3Locked = true;
+  const second = card;
+
+  if (g3First.dataset.color === second.dataset.color) {
+    // Match!
+    setTimeout(() => {
+      g3First.classList.add('matched');
+      second.classList.add('matched');
+      g3Score++;
+      document.getElementById('score3').textContent = g3Score;
+      g3First = null;
+      g3Locked = false;
+      if (g3Score >= 3) {
+        setTimeout(() => showCelebration(() => startGame(3)), 500);
+      }
+    }, 400);
+  } else {
+    // No match - flip back
+    setTimeout(() => {
+      g3First.classList.remove('flipped');
+      second.classList.remove('flipped');
+      g3First = null;
+      g3Locked = false;
+    }, 800);
+  }
+}
+
+// ============================================================
+// GAME 4: DINO MAZE
+// ============================================================
+let g4Score = 0;
+let g4Level = 0;
+let mazePlayerPos = { x: 0, y: 0 };
+let currentMaze = [];
+let mazeEnd = { x: 0, y: 0 };
+let g4Active = false;
+
+// Simple mazes for toddlers: 0 = path, 1 = wall, 2 = start, 3 = end
+const MAZE_LEVELS = [
+  // Level 1: Very simple straight-ish path (7x5)
+  {
+    cols: 7, rows: 5,
+    grid: [
+      1,1,1,1,1,1,1,
+      1,2,0,0,0,3,1,
+      1,0,1,1,1,0,1,
+      1,0,0,0,0,0,1,
+      1,1,1,1,1,1,1,
+    ]
+  },
+  // Level 2: L-shape path (7x7)
+  {
+    cols: 7, rows: 7,
+    grid: [
+      1,1,1,1,1,1,1,
+      1,2,0,0,1,1,1,
+      1,1,1,0,1,1,1,
+      1,1,1,0,1,1,1,
+      1,1,1,0,0,0,1,
+      1,1,1,1,1,3,1,
+      1,1,1,1,1,1,1,
+    ]
+  },
+  // Level 3: Winding path (7x7)
+  {
+    cols: 7, rows: 7,
+    grid: [
+      1,1,1,1,1,1,1,
+      1,2,0,0,0,1,1,
+      1,1,1,1,0,1,1,
+      1,0,0,0,0,0,1,
+      1,0,1,1,1,1,1,
+      1,0,0,0,0,3,1,
+      1,1,1,1,1,1,1,
+    ]
+  },
+];
+
+const MAZE_DINO_COLOR = { body: '#43a047', accent: '#2e7d32' };
+
+function initMaze() {
+  g4Score = 0;
+  g4Level = 0;
+  g4Active = true;
+  document.getElementById('score4').textContent = '0';
+  loadMazeLevel();
+}
+
+function loadMazeLevel() {
+  const level = MAZE_LEVELS[g4Level];
+  currentMaze = [...level.grid];
+  document.getElementById('mazeLevel').textContent = `Level ${g4Level + 1}`;
+
+  const grid = document.getElementById('mazeGrid');
+  grid.style.gridTemplateColumns = `repeat(${level.cols}, clamp(38px, 8vw, 52px))`;
+  grid.innerHTML = '';
+
+  for (let i = 0; i < currentMaze.length; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'maze-cell';
+    const val = currentMaze[i];
+    const x = i % level.cols;
+    const y = Math.floor(i / level.cols);
+
+    if (val === 1) {
+      cell.classList.add('maze-cell--wall');
+    } else if (val === 2) {
+      cell.classList.add('maze-cell--start');
+      mazePlayerPos = { x, y };
+    } else if (val === 3) {
+      cell.classList.add('maze-cell--end');
+      mazeEnd = { x, y };
+    } else {
+      cell.classList.add('maze-cell--path');
+    }
+
+    grid.appendChild(cell);
+  }
+
+  // Place dino player
+  const player = document.getElementById('mazePlayer');
+  player.innerHTML = createDinoHTML(MAZE_DINO_COLOR, 'mini');
+  updatePlayerPosition();
+}
+
+function updatePlayerPosition() {
+  const player = document.getElementById('mazePlayer');
+  const cellSize = Math.min(Math.max(38, window.innerWidth * 0.08), 52);
+  player.style.left = (mazePlayerPos.x * cellSize + cellSize / 2 - 21) + 'px';
+  player.style.top = (mazePlayerPos.y * cellSize + cellSize / 2 - 17) + 'px';
+}
+
+function moveDino(dx, dy) {
+  if (!g4Active) return;
+  const level = MAZE_LEVELS[g4Level];
+  const newX = mazePlayerPos.x + dx;
+  const newY = mazePlayerPos.y + dy;
+
+  // Bounds check
+  if (newX < 0 || newX >= level.cols || newY < 0 || newY >= level.rows) return;
+
+  // Wall check
+  const idx = newY * level.cols + newX;
+  if (currentMaze[idx] === 1) return;
+
+  mazePlayerPos = { x: newX, y: newY };
+  updatePlayerPosition();
+
+  // Check if reached the egg
+  if (newX === mazeEnd.x && newY === mazeEnd.y) {
+    g4Active = false;
+    g4Score++;
+    document.getElementById('score4').textContent = g4Score;
+
+    if (g4Score >= 3) {
+      // All levels done!
+      setTimeout(() => showCelebration(() => startGame(4)), 600);
+    } else {
+      // Next level
+      g4Level++;
+      setTimeout(() => {
+        g4Active = true;
+        loadMazeLevel();
+      }, 700);
+    }
+  }
+}
+
+// Keyboard controls for maze
+document.addEventListener('keydown', (e) => {
+  // Only handle if game4 is visible
+  if (document.getElementById('game4').classList.contains('hidden')) return;
+
+  switch (e.key) {
+    case 'ArrowUp':    case 'w': case 'W': moveDino(0, -1); e.preventDefault(); break;
+    case 'ArrowDown':  case 's': case 'S': moveDino(0, 1);  e.preventDefault(); break;
+    case 'ArrowLeft':  case 'a': case 'A': moveDino(-1, 0); e.preventDefault(); break;
+    case 'ArrowRight': case 'd': case 'D': moveDino(1, 0);  e.preventDefault(); break;
+  }
+});
+
+// Handle window resize for maze player position
+window.addEventListener('resize', () => {
+  if (!document.getElementById('game4').classList.contains('hidden')) {
+    updatePlayerPosition();
+  }
+});
+
+// ============================================================
+// GAME 5: DINO JUMP
+// ============================================================
+let g5Running = false;
+let g5Score = 0;
+let g5AnimFrame = null;
+let g5Obstacles = [];
+let g5IsJumping = false;
+let g5Speed = 2.5;
+let g5SpawnTimer = 0;
+let g5DinoY = 0;
+let g5JumpVel = 0;
+let g5Gravity = 0.35;
+let g5JumpPower = -10;
+let g5GameOver = false;
+
+const JUMP_DINO_COLOR = { body: '#ff7043', accent: '#e64a19' };
+const OBSTACLE_TYPES = ['rock', 'cactus', 'log'];
+
+function initJumpGame() {
+  g5Score = 0;
+  g5Speed = 2.5;
+  g5Obstacles = [];
+  g5SpawnTimer = -90;
+  g5DinoY = 0;
+  g5JumpVel = 0;
+  g5IsJumping = false;
+  g5GameOver = false;
+  g5Running = true;
+
+  document.getElementById('score5').textContent = '0';
+  document.getElementById('jumpScoreDisplay').textContent = '0';
+  document.getElementById('jumpTitle').textContent = 'Tap or press Space to jump!';
+  document.getElementById('jumpHint').style.display = '';
+
+  // Clear old obstacles
+  const canvas = document.getElementById('jumpCanvas');
+  canvas.querySelectorAll('.jump-obstacle').forEach(el => el.remove());
+
+  // Place dino
+  const dino = document.getElementById('jumpDino');
+  dino.innerHTML = createDinoHTML(JUMP_DINO_COLOR, 'mini');
+  dino.classList.remove('jumping');
+  dino.style.transform = 'translateY(0)';
+
+  // Start ground animation
+  const groundLine = document.getElementById('jumpGroundLine');
+  groundLine.style.animationDuration = '1.5s';
+  groundLine.style.animationPlayState = 'running';
+
+  // Start game loop
+  if (g5AnimFrame) cancelAnimationFrame(g5AnimFrame);
+  g5AnimFrame = requestAnimationFrame(jumpGameLoop);
+}
+
+function stopJumpGame() {
+  g5Running = false;
+  if (g5AnimFrame) {
+    cancelAnimationFrame(g5AnimFrame);
+    g5AnimFrame = null;
+  }
+}
+
+function triggerJump() {
+  if (!g5Running || g5GameOver) return;
+  if (g5IsJumping) return;
+
+  g5IsJumping = true;
+  g5JumpVel = g5JumpPower;
+}
+
+function jumpGameLoop() {
+  if (!g5Running) return;
+
+  const canvas = document.getElementById('jumpCanvas');
+  const canvasRect = canvas.getBoundingClientRect();
+  const canvasW = canvasRect.width;
+  const canvasH = canvasRect.height;
+  const groundH = canvasH * 0.4;
+
+  // Update dino jump physics
+  if (g5IsJumping) {
+    g5JumpVel += g5Gravity;
+    g5DinoY += g5JumpVel;
+    if (g5DinoY >= 0) {
+      g5DinoY = 0;
+      g5IsJumping = false;
+      g5JumpVel = 0;
+    }
+    const dino = document.getElementById('jumpDino');
+    dino.style.transform = `translateY(${g5DinoY}px)`;
+  }
+
+  // Spawn obstacles
+  g5SpawnTimer++;
+  // Only spawn if no obstacles on screen (1 at a time for toddler)
+  const spawnInterval = 180;
+  if (g5SpawnTimer >= spawnInterval && g5Obstacles.length === 0) {
+    g5SpawnTimer = 0;
+    spawnJumpObstacle(canvas, canvasW);
+  }
+
+  // Move obstacles and check collision
+  const dinoLeft = canvasW * 0.15;
+  const dinoRight = dinoLeft + 42;
+  const dinoBottom = groundH - g5DinoY;
+  const dinoTop = dinoBottom + 30;
+
+  for (let i = g5Obstacles.length - 1; i >= 0; i--) {
+    const obs = g5Obstacles[i];
+    obs.x -= g5Speed;
+    obs.el.style.left = obs.x + 'px';
+
+    // Remove if off screen
+    if (obs.x < -60) {
+      obs.el.remove();
+      g5Obstacles.splice(i, 1);
+      continue;
+    }
+
+    // Score when obstacle passes the dino (cleared!)
+    if (!obs.scored && obs.x + obs.w < dinoLeft) {
+      obs.scored = true;
+      g5Score++;
+      document.getElementById('score5').textContent = g5Score;
+      document.getElementById('jumpScoreDisplay').textContent = g5Score;
+
+      // Speed up slightly
+      if (g5Score % 5 === 0 && g5Speed < 4) {
+        g5Speed += 0.2;
+        const groundLine = document.getElementById('jumpGroundLine');
+        groundLine.style.animationDuration = Math.max(0.6, 1.5 - g5Score * 0.04) + 's';
+      }
+    }
+
+    // Collision detection (very generous hitbox for toddler)
+    const obsLeft = obs.x + 10;
+    const obsRight = obs.x + obs.w - 10;
+    const obsH = obs.h;
+
+    if (dinoRight - 10 > obsLeft && dinoLeft + 10 < obsRight) {
+      if (-g5DinoY < obsH - 15) {
+        // Hit!
+        handleJumpGameOver();
+        return;
+      }
+    }
+  }
+
+  g5AnimFrame = requestAnimationFrame(jumpGameLoop);
+}
+
+function spawnJumpObstacle(canvas, canvasW) {
+  const type = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+  const el = document.createElement('div');
+  el.className = 'jump-obstacle';
+
+  let w, h;
+  if (type === 'rock') {
+    el.innerHTML = '<div class="jump-rock"></div>';
+    w = 30; h = 35;
+  } else if (type === 'cactus') {
+    el.innerHTML = '<div class="jump-cactus"></div>';
+    w = 20; h = 40;
+  } else {
+    el.innerHTML = '<div class="jump-log"></div>';
+    w = 40; h = 22;
+  }
+
+  const obs = { el, x: canvasW + 10, w, h };
+  el.style.left = obs.x + 'px';
+  canvas.appendChild(el);
+  g5Obstacles.push(obs);
+}
+
+function handleJumpGameOver() {
+  g5GameOver = true;
+  g5Running = false;
+  if (g5AnimFrame) cancelAnimationFrame(g5AnimFrame);
+
+  // Stop ground scroll
+  const groundLine = document.getElementById('jumpGroundLine');
+  groundLine.style.animationPlayState = 'paused';
+
+  const title = document.getElementById('jumpTitle');
+  title.textContent = `Wow! You scored ${g5Score}!`;
+  document.getElementById('jumpHint').style.display = 'none';
+
+  if (g5Score >= 5) {
+    setTimeout(() => showCelebration(() => startGame(5)), 500);
+  } else {
+    // Auto restart after a short pause for toddler
+    setTimeout(() => {
+      if (document.getElementById('game5').classList.contains('hidden')) return;
+      initJumpGame();
+    }, 1500);
+  }
+}
+
+// Jump controls - tap on canvas, tap button, spacebar, or arrow up
+document.getElementById('jumpCanvas').addEventListener('click', triggerJump);
+document.getElementById('jumpTapBtn').addEventListener('click', triggerJump);
+
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('game5').classList.contains('hidden')) return;
+  if (e.key === ' ' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (g5GameOver) {
+      initJumpGame();
+    } else {
+      triggerJump();
+    }
+  }
+});
+</script>
+</body>
+</html>
